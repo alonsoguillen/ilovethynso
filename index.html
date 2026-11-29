@@ -12,7 +12,7 @@
   FLOW (all numbers live in the ADEF object in the script)
   0 Start    green ground, "For Thyra", speaker icon + "Turn your sound on", pulsing
              "Tap to open" button. That tap unlocks sound on phones; then the envelope
-             flies in. Song 1 starts the moment the cut cue appears (4.1 s later).
+             flies in. Song 1 starts as "Lima" is struck through (1.3 s after the tap).
   1 Letter   green ground. Starts on the ADDRESS side: "To: Thyra T-Rex Matyus /
              Vienna" (top left), stamp + postmark (top right), "From: Alonso
              Guillen / Lima" (bottom right). At 1.3 s "Lima" is struck through in
@@ -813,10 +813,10 @@ function storyCtl(v, r) {
       let sx = vb.x + vb.width + 5, sy = +vie.getAttribute('y'); if (sx + sw > 266) { sx = vb.x; sy += 15; }
       soon.setAttribute('x', sx); soon.setAttribute('y', sy); const sb = soon.getBBox();
       [[cv, vb], [cs, sb]].forEach(([c, b]) => { c.setAttribute('x', b.x - 2); c.setAttribute('y', b.y - 4); c.setAttribute('height', b.height + 8); c.setAttribute('width', 0); });
-      later(() => { strike.setAttribute('opacity', 1); tween(reduce ? 1 : 380, e => strike.setAttribute('x2', lb.x - 2 + (lb.width + 4) * e)); }, 1300);
+      later(() => { strike.setAttribute('opacity', 1); playTrack(0); tween(reduce ? 1 : 380, e => strike.setAttribute('x2', lb.x - 2 + (lb.width + 4) * e)); }, 1300);   /* song 1 starts as Lima is struck */
       later(() => tween(reduce ? 1 : 900, e => cv.setAttribute('width', (vb.width + 4) * e)), 1800);
       later(() => tween(reduce ? 1 : 520, e => cs.setAttribute('width', (sb.width + 4) * e)), 3200);
-      later(() => { r.classList.add('armed'); playTrack(0); }, 4100); };   /* cue appears -> song 1 starts */
+      later(() => { r.classList.add('armed'); playTrack(0); }, 4100); };   /* cue appears (song already playing) */
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
   };
   {
