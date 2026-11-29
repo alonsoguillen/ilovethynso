@@ -68,6 +68,9 @@
              Then the arrow appears and blinks until tapped -> next page; after
              the last page it goes to the ring. Tapping the letter shows the rest
              of the page at once. Text lives in ADEF.poem (<i>/<b> allowed).
+             Last page: after the final line, "— Alonso Guillen" (Jost, Futura-like)
+             writes itself bottom right and a pressed flower (taped) fades in,
+             filling the space left; hidden if there's under 70 px of room.
   4 Ring     dark green. Caption first, box opens over 4.8 s, then caption is
              replaced by the question and two "Ja" buttons (both mean yes).
   Buttons    "Ja" (filled, left) and "Nein" (outlined, right). Question 1.35x size.
@@ -128,7 +131,7 @@
 <meta name="theme-color" content="#F6C632">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Gloock&family=Familjen+Grotesk:wght@700&family=Caveat:wght@600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Gloock&family=Familjen+Grotesk:wght@700&family=Caveat:wght@600&family=Figtree:wght@400;600;700&family=Jost:wght@500&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion, tender and quiet: one question, one object, air around it
    IDEA   printed and made things: seed packet, sunrise field, 7" single, instant photo, ring box, sealed letter
@@ -317,10 +320,20 @@ button{font:inherit;cursor:pointer}
 .s-poem{width:100%;height:100%;display:grid;place-items:center}
 .s-poem .prow{display:grid;grid-template-columns:minmax(0,1fr) 58px;column-gap:clamp(12px,3cqw,40px);align-items:center;width:min(100%,1100px);height:100%}
 .poemcard{position:relative;height:calc(100cqh - 16px);display:flex;flex-direction:column;background:#FFF7DA;color:#153B22;border-radius:4px;box-shadow:10px 10px 0 #0E2717;padding:clamp(14px,4cqw,40px) clamp(14px,4.5cqw,48px) 30px;cursor:pointer;text-align:left}
-.pbody{flex:1;min-height:0;overflow:hidden;font:600 clamp(19px,min(4.6cqw,5.2cqh),44px)/1.32 Caveat,cursive;transition:opacity .35s}
+.pbody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;font:600 clamp(19px,min(4.6cqw,5.2cqh),44px)/1.32 Caveat,cursive;transition:opacity .35s}
 .pbody.turn{opacity:0}
 .pl{display:block;padding-left:1em;text-indent:-1em;opacity:0;transform:translateY(6px);transition:opacity .9s ease,transform .9s ease}
 .pl.on{opacity:1;transform:none}
+.pl{flex:none}
+/* last page: pressed flower fills the space left, name signed bottom right */
+.pfin{flex:1 1 auto;min-height:2.3em;display:flex;flex-direction:column}
+.pflow{flex:1;min-height:0;display:grid;place-items:center;opacity:0;transition:opacity 1.4s ease .9s}
+.pflow svg{height:100%;max-height:560px;width:auto;max-width:100%;transform:rotate(-8deg)}
+.pfin.nofl .pflow{display:none}
+.psig{flex:none;align-self:flex-end;font:500 .8em/1.2 Jost,Futura,"Century Gothic",sans-serif;letter-spacing:.07em;padding-top:.35em;clip-path:inset(0 100% 0 0);transition:clip-path 1.6s ease}
+.psig::before{content:"\2014\00a0"}
+.pfin.on .psig{clip-path:inset(0 0 0 0)}
+.pfin.on .pflow{opacity:.95}
 .pl.sg{margin-top:.75em}
 .pl b{color:#2F7D3B;font-weight:700}
 .pl i{display:inline-block;transform:skewX(-13deg);text-indent:0;padding:0 .08em}
@@ -651,25 +664,36 @@ function mapCtl(root) {
 /* "<3" in a caption becomes a small beating green heart */
 const CAPHEART = '<svg class="ch" viewBox="0 0 24 22" role="img" aria-label="heart"><path d="M12 21 C5 15.5 1 11.5 1 7 C1 3.5 3.7 1 7 1 C9.2 1 11 2.3 12 4 C13 2.3 14.8 1 17 1 C20.3 1 23 3.5 23 7 C23 11.5 19 15.5 12 21Z" fill="#2F7D3B" stroke="#153B22" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 /* ---- poem letter: one stanza per page ---- */
+/* pressed flower kept in the letter (same flower as the seed packet and photo, flattened and faded) */
+const PRESSED = `<svg viewBox="0 0 200 300" aria-hidden="true">
+  <path d="M104 296 C98 250 92 200 100 150 C104 125 102 110 100 96" fill="none" stroke="#7E8F6A" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(98 210) rotate(-38)"><path d="${LEAF}" fill="#9AAA82" stroke="#6F8160" stroke-width=".8" transform="scale(1.15)"/></g>
+  <g transform="translate(101 172) scale(-1 1) rotate(-30)"><path d="${LEAF}" fill="#8A9C74" stroke="#6F8160" stroke-width=".8"/></g>
+  <g transform="translate(100 80) rotate(10)">${flower(9, 24, '#F5EED6', '#8C9A78', '#5E6044', 1.3, 1.55, 1.15)}</g>
+  <rect x="62" y="232" width="78" height="20" fill="#F6C632" opacity=".38" transform="rotate(-14 101 242)"/>
+</svg>`;
 const poemHTML = () => `<div class="s-poem"><div class="prow"><div class="poemcard" role="article" aria-label="Poem"><div class="pbody"></div><div class="pdots"></div></div><div class="nextslot"></div></div></div>`;
 function poemCtl(root) {
   const card = $('.poemcard', root), body = $('.pbody', root), dotsBox = $('.pdots', root);
   let api = null, page = 0, pages = [], ready = false;
-  const mk = (it, first) => { const s = document.createElement('span'); s.className = 'pl' + (it.gap && !first ? ' sg' : ''); s.innerHTML = it.l; return s; };
+  const mk = (it, first) => { if (it.fin) { const d = document.createElement('div'); d.className = 'pfin'; d.innerHTML = `<div class="pflow">${PRESSED}</div><div class="psig">${ADEF.signature || ''}</div>`; return d; }
+    const s = document.createElement('span'); s.className = 'pl' + (it.gap && !first ? ' sg' : ''); s.innerHTML = it.l; return s; };
   /* split the poem into pages of as many lines as fit on THIS screen (an empty line between stanzas) */
   const paginate = () => { const flat = [], out = []; let cur = [];
-    ADEF.poem.forEach((st, si) => st.forEach((l, li) => flat.push({l, gap: li === 0 && si > 0})));
+    ADEF.poem.forEach((st, si) => st.forEach((l, li) => flat.push({l, gap: li === 0 && si > 0}))); flat.push({fin: true});
     body.innerHTML = ''; const H = body.clientHeight;
     flat.forEach(it => { body.appendChild(mk(it, !cur.length));
       if (cur.length && body.scrollHeight > H + 1) { out.push(cur); cur = []; body.innerHTML = ''; body.appendChild(mk(it, true)); }
       cur.push(it); });
     if (cur.length) out.push(cur); body.innerHTML = '';
-    if (out.length > 1 && out[out.length - 1].length === 1) out[out.length - 1].unshift(out[out.length - 2].pop());   /* keep the closing couplet together */
+    const nl = pg => pg.filter(x => !x.fin).length;   /* last page keeps at least the closing couplet with the flower + name */
+    while (out.length > 1 && nl(out[out.length - 1]) < 2 && nl(out[out.length - 2]) > 2) out[out.length - 1].unshift(out[out.length - 2].pop());
     return out; };
   const finishPage = () => { if (ready || !api || !api.alive()) return; ready = true; [...body.children].forEach(e => e.classList.add('on')); api.done(); };
   const showPage = n => { page = n; ready = false; [...dotsBox.children].forEach((d, j) => d.classList.toggle('on', j === n)); body.classList.add('turn');
     api.later(() => { body.innerHTML = ''; pages[n].forEach((it, j) => body.appendChild(mk(it, j === 0))); body.classList.remove('turn');
-      const els = [...body.children], every = ADEF.poemEvery || 1250;
+      const els = [...body.children], every = ADEF.poemEvery || 1250, fin = $('.pfin', body);
+      if (fin && $('.pflow', fin).clientHeight < 70) fin.classList.add('nofl');   /* too little room left: name only */
       els.forEach((el, j) => api.later(() => { if (!ready) el.classList.add('on'); }, 300 + j * every));   /* one line at a time */
       api.later(finishPage, 300 + els.length * every); }, n ? 380 : 0); };                               /* page full -> arrow */
   card.addEventListener('click', () => finishPage());
@@ -819,6 +843,7 @@ const COMP = {
 
 /* ---- the page: ADEF settings (timings, texts, buttons) ---- */
 const ADEF = {stages: ['letter', 'seed', 'map', 'photo', 'poem', 'ring'],
+  signature: 'Alonso Guillen',
   poemEvery: 2750,   /* ms between poem lines */
   poem: [["When I tell you that I love you forever,", "I don’t mean that I’m <i>going</i> to love you forever.", "I mean that I love you forever <i>right now</i>", "I mean that all of the love that I have ever had", "And all of the love that I will ever have;", "All of the love that I could fit into this lifetime, and in the next", "Is <b>yours</b> in this moment.", "And in the next moment I will love you forever again,", "and in the moment after that I will love <b>you</b> forever <i>again</i>."], ["My love is not a finite thing.", "It is not something to be portioned out and stretched thin...", "My love is an infinite renewable resource,", "My love is a perpetual motion machine,", "My love is something that,", "When it is picked, does not die but it grows back", "Just as bright and strong as it was before."], ["So there is no reason for me to hold myself back.", "There is no reason to save my love for later.", "There is no reason to wait until forever comes to love you forever.", "Today I am going to give you all of the love", "That I could possibly hold.", "And tomorrow? Tomorrow I will give it all to you again."], ["I love you forever right now", "And I will love you forever always, Thyra"]],
   mapHint: 'Trace our path from Vienna to Lima',
