@@ -68,11 +68,12 @@
              Then the arrow appears and blinks until tapped -> next page; after
              the last page it goes to the ring. Tapping the letter shows the rest
              of the page at once. Text lives in ADEF.poem (<i>/<b> allowed).
-             Last page: after the final line, "— Alonso Guillen" (Jost, Futura-like)
+             Pages are always full; the finale joins the last page if there are
+             ~140 px free, else it gets a page of its own. Last page: after the final line, "— Alonso Guillen" (Jost, Futura-like)
              writes itself bottom right; then the charcoal drawing of Thyra develops
              (light to dark) next to the pressed flower (taped), filling the space
              left (side by side on wide letters, stacked on phones; hidden under 110 px).
-  4 Ring     dark green. Caption first, box opens over 4.8 s, then caption is
+  4 Ring     dark green. Caption first, box opens over 4.8 s, 1.5 s pause, then caption is
              replaced by the question and two "Ja" buttons (both mean yes).
   Buttons    "Ja" (filled, left) and "Nein" (outlined, right). Question 1.35x size.
   Nein       music cuts, ring band snaps in two and falls with the diamond (1.4 s),
@@ -327,12 +328,13 @@ button{font:inherit;cursor:pointer}
 .pl.on{opacity:1;transform:none}
 .pl{flex:none}
 /* last page: pressed flower fills the space left, name signed bottom right */
-.pfin{flex:1 1 0;min-height:2.3em;display:flex;flex-direction:column}
+.pfin{flex:1 1 0;min-height:calc(2.3em + 140px);display:flex;flex-direction:column;container-type:size}
+.pfin.small{min-height:calc(2.3em + 90px)}
 .pflow{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%}
 .pimg{display:block;min-width:0;min-height:0;width:auto;height:auto;max-width:100%;max-height:56%;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 64%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 64%,transparent 100%);opacity:0;filter:brightness(1.8) contrast(.5);transition:opacity 1.8s ease .5s,filter 3s ease .5s}
 .pfin.on .pimg{opacity:1;filter:none}
 .pflow svg{flex:none;height:40%;width:auto;max-width:100%;transform:rotate(-8deg);opacity:0;transition:opacity 1.4s ease 2.2s}
-@container (min-width:560px){.pflow{flex-direction:row}.pimg{max-width:62%;max-height:100%}.pflow svg{height:92%;max-width:34%}}
+@container (orientation:landscape){.pflow{flex-direction:row}.pimg{max-width:62%;max-height:100%}.pflow svg{height:92%;max-width:34%}}   /* wide space: side by side; tall space: stacked */
 .pfin.nofl .pflow{display:none}
 .psig{flex:none;align-self:flex-end;font:500 .8em/1.2 Jost,Futura,"Century Gothic",sans-serif;letter-spacing:.07em;padding-top:.35em;clip-path:inset(0 100% 0 0);transition:clip-path 1.6s ease}
 .psig::before{content:"\2014\00a0"}
@@ -681,24 +683,32 @@ const poemHTML = () => `<div class="s-poem"><div class="prow"><div class="poemca
 function poemCtl(root) {
   const card = $('.poemcard', root), body = $('.pbody', root), dotsBox = $('.pdots', root);
   let api = null, page = 0, pages = [], ready = false;
-  const mk = (it, first) => { if (it.fin) { const d = document.createElement('div'); d.className = 'pfin'; d.innerHTML = `<div class="pflow"><img class="pimg" src="${PORTRAIT}" alt="Drawing of Thyra asleep">${PRESSED}</div><div class="psig">${ADEF.signature || ''}</div>`; return d; }
+  const mk = (it, first) => { if (it.fin) { const d = document.createElement('div'); d.className = 'pfin' + (it.small ? ' small' : ''); d.innerHTML = `<div class="pflow"><img class="pimg" src="${PORTRAIT}" alt="Drawing of Thyra asleep">${PRESSED}</div><div class="psig">${ADEF.signature || ''}</div>`; return d; }
     const s = document.createElement('span'); s.className = 'pl' + (it.gap && !first ? ' sg' : ''); s.innerHTML = it.l; return s; };
   /* split the poem into pages of as many lines as fit on THIS screen (an empty line between stanzas) */
+  /* split the poem into FULL pages of as many lines as fit on THIS screen (empty line between stanzas) */
   const paginate = () => { const flat = [], out = []; let cur = [];
-    ADEF.poem.forEach((st, si) => st.forEach((l, li) => flat.push({l, gap: li === 0 && si > 0}))); flat.push({fin: true});
+    ADEF.poem.forEach((st, si) => st.forEach((l, li) => flat.push({l, gap: li === 0 && si > 0, first: li === 0, last: li === st.length - 1})));
     body.innerHTML = ''; const H = body.clientHeight;
+    const fits = items => { body.innerHTML = ''; items.forEach((it, j) => body.appendChild(mk(it, j === 0))); return body.scrollHeight <= H + 1; };
     flat.forEach(it => { body.appendChild(mk(it, !cur.length));
       if (cur.length && body.scrollHeight > H + 1) { out.push(cur); cur = []; body.innerHTML = ''; body.appendChild(mk(it, true)); }
       cur.push(it); });
-    if (cur.length) out.push(cur); body.innerHTML = '';
-    const nl = pg => pg.filter(x => !x.fin).length;   /* last page keeps at least the closing couplet with the flower + name */
-    while (out.length > 1 && nl(out[out.length - 1]) < 2 && nl(out[out.length - 2]) > 2) out[out.length - 1].unshift(out[out.length - 2].pop());
-    return out; };
+    out.push(cur);
+    /* never leave a stanza's last line alone at the top of a page (keeps "...forever always, Thyra" with its partner line) */
+    for (let p = 1; p < out.length; p++) { const a = out[p - 1], b = out[p];
+      if (b[0].last && !b[0].first && a.length > 3 && fits([a[a.length - 1], ...b])) b.unshift(a.pop()); }
+    /* finale (drawing + flower + name): on the last page if there's room, a bit smaller if needed, otherwise its own page */
+    const lp = out[out.length - 1];
+    if (fits([...lp, {fin: true}])) lp.push({fin: true});
+    else if (fits([...lp, {fin: true, small: true}])) lp.push({fin: true, small: true});
+    else out.push([{fin: true}]);
+    body.innerHTML = ''; return out; };
   const finishPage = () => { if (ready || !api || !api.alive()) return; ready = true; [...body.children].forEach(e => e.classList.add('on')); api.done(); };
   const showPage = n => { page = n; ready = false; [...dotsBox.children].forEach((d, j) => d.classList.toggle('on', j === n)); body.classList.add('turn');
     api.later(() => { body.innerHTML = ''; pages[n].forEach((it, j) => body.appendChild(mk(it, j === 0))); body.classList.remove('turn');
       const els = [...body.children], every = ADEF.poemEvery || 1250, fin = $('.pfin', body);
-      if (fin && $('.pflow', fin).clientHeight < 110) fin.classList.add('nofl');   /* too little room left: name only */
+      if (fin && $('.pflow', fin).clientHeight < 70) fin.classList.add('nofl');   /* too little room left: name only */
       els.forEach((el, j) => api.later(() => { if (!ready) el.classList.add('on'); }, 300 + j * every));   /* one line at a time */
       api.later(finishPage, 300 + els.length * every + (fin ? 2500 : 0)); }, n ? 380 : 0); };   /* last page: time for drawing + flower */                               /* page full -> arrow */
   card.addEventListener('click', () => finishPage());
@@ -768,7 +778,7 @@ function storyCtl(v, r) {
     if (s.ctl.start) { s.ctl.start({cap, root: r, v, lines: v.mapText || [], alive: () => i === k, later, done: () => { if (i !== k) return; const b = v.bleep && v.bleep[s.c]; showNext(k, !!b); if (b) bleep(k, b); }}); return; }
     const step = now => { if (i !== k) return; const q = reduce ? 1 : clamp((now - t0) / s.dur); s.ctl(q); captionAt(k, q);
       if (q < 1) { sraf = requestAnimationFrame(step); return; }
-      if (k === segs.length - 1) { r.dataset.ask = '1'; return; }
+      if (k === segs.length - 1) { later(() => { if (i === k) r.dataset.ask = '1'; }, 1500); return; }   /* caption stays 1.5 s more */
       const auto = v.auto && v.auto[s.c];
       if (auto) later(() => { if (i === k) play(k + 1); }, auto);
       else if (next.hidden) later(() => showNext(k), 500); };
