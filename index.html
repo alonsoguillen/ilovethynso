@@ -10,13 +10,16 @@
   https://claude.ai/artifact/PQHAhtHJKeJ4XVKcUFxYm4
 
   FLOW (all numbers live in the ADEF object in the script)
+  0 Start    green ground, "For Thyra", speaker icon + "Turn your sound on", pulsing
+             "Tap to open" button. That tap unlocks sound on phones; then the envelope
+             flies in. Song 1 starts the moment the cut cue appears (4.1 s later).
   1 Letter   green ground. Starts on the ADDRESS side: "To: Thyra T-Rex Matyus /
              Vienna" (top left), stamp + postmark (top right), "From: Alonso
              Guillen / Lima" (bottom right). At 1.3 s "Lima" is struck through in
              blue pen, "Vienna" is handwritten next to it, 0.5 s later "(soon)".
              Then (4.1 s) the cut line, hint text and nudging appear. After the
              cut (left to right) the envelope turns over (0.9 s) to the flap side
-             (seal + tough emoji-style dragon), song 1 starts, and it opens.
+             (seal + tough emoji-style dragon) and opens; the song is already playing.
              Envelope (1.1x size) shoots up, nudges every 1.8 s,
              hint dot crosses the dotted line every 1.4 s; both loop until the
              cut is done, pausing only while her finger is down. No button: she must scratch
@@ -66,7 +69,7 @@
              ripples, no sun. Not remembered (a reload starts over). Dead end.
   Ja         song 2 starts, white stars twinkle round the diamond for 2.6 s, then
              the yes screen below (placeholder for the next flow, coming later).
-  Yes        song 1 fades out (1.2 s), song 2 fades in, petals fall. Line "Then let's grow as we go,
+  Yes        song 1 fades out (1.2 s), song 2 fades in, confetti falls (340 pieces, looping forever). Line "Then let's grow as we go,
              babi" + shining heart (34 px lower, like the question); stamp in both ("Ja gesagt am 17.
              Jänner 2027 um 18:30" / "Said yes on 17 January 2027 at 18:30",
              Austrian month names). WhatsApp button "Send Alonso my answer" (big,
@@ -205,6 +208,15 @@ button{font:inherit;cursor:pointer}
 .story.flipped .flip{transform:rotateY(180deg)}
 .story:not(.armed) .front .cut{opacity:0}
 .story .hint.sealed-only{transition:opacity .6s}
+/* tap-to-open screen: its tap unlocks sound, then the envelope flies in */
+.startbox{display:none}
+.story.waiting .startbox{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px}
+.startnote{display:flex;align-items:center;gap:10px;margin:0;font:600 21px/1.3 Figtree,sans-serif;opacity:.92}
+.startnote svg{width:28px;height:28px}
+.startbtn{min-height:60px;padding:0 40px;font-size:20px;animation:startpulse 1.8s ease-in-out infinite}
+@keyframes startpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,247,218,.55)}60%{box-shadow:0 0 0 16px rgba(255,247,218,0)}}
+.story.waiting .stg .env{animation:none!important;visibility:hidden}
+.story.waiting .hint{visibility:hidden}
 .story:not(.armed) .hint.sealed-only,.story.cut-done .hint.sealed-only{opacity:0}
 .story.cut-done .stg .env,.story.scratching .stg .env .front,.story.cut-done .stg .env .front{animation:none}
 @keyframes shoot{from{transform:translateY(70vh) rotate(-8deg)}to{transform:none}}
@@ -357,8 +369,9 @@ button{font:inherit;cursor:pointer}
 .snd[aria-pressed=true] .bars i{animation:eq 1s ease-in-out infinite}
 .bars i:nth-child(2){animation-delay:-.4s!important}.bars i:nth-child(3){animation-delay:-.7s!important}.bars i:nth-child(4){animation-delay:-.2s!important}
 @keyframes eq{0%,100%{height:25%}50%{height:100%}}
-.petals{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
-.petals i{position:absolute;top:-30px;width:14px;height:20px;border-radius:0 100% 0 100%;animation:fall linear forwards}
+.petals{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.dir>.head,.dir>.obj,.dir>.act{position:relative;z-index:2}
+.petals i{position:absolute;top:-30px;width:14px;height:20px;border-radius:0 100% 0 100%;animation:fall linear infinite;will-change:transform}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
 .pv{position:fixed;z-index:30;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:2px;padding:4px max(8px,env(safe-area-inset-left));background:#0f2417;color:#fff;font-size:13px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .pv #prev,.pv #next{font-size:22px;min-width:44px}
@@ -625,6 +638,7 @@ function buildStory(v) {
     : `<div class="stg">${s === 'seed' ? storySeedHTML() : s === 'photo' ? storyPhotoHTML() : COMP[s].html()}</div>`).join('');
   return `<section class="dir stack story" data-state="sealed" style='${themeVars(first.th, last.font, last.hs)}'>
     <header class="head" aria-live="polite"><p class="sealed-only">For Thyra</p><p class="cap"></p><h1 class="q"${v.qLang ? ` lang="${v.qLang}"` : ''}>${v.question || 'Thyra, will you marry me?'}</h1><h1 class="yes"><span>${v.yesLine[0]}<svg class="yh" viewBox="0 0 24 22" role="img" aria-label="heart"><defs><linearGradient id="yhg" x1="0" y1="0" x2="1" y2="1" spreadMethod="reflect"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#FFD6EE"/><stop offset=".55" stop-color="#D8D0FF"/><stop offset=".8" stop-color="#C8FFF1"/><stop offset="1" stop-color="#FFF4C2"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;.6 .6;0 0" dur="4s" repeatCount="indefinite"/></linearGradient></defs><path d="M12 21 C5 15.5 1 11.5 1 7 C1 3.5 3.7 1 7 1 C9.2 1 11 2.3 12 4 C13 2.3 14.8 1 17 1 C20.3 1 23 3.5 23 7 C23 11.5 19 15.5 12 21Z" fill="url(#yhg)"/></svg></span></h1></header>
+    <div class="startbox"><p class="startnote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Turn your sound on</p><button class="btn startbtn" type="button">Tap to open</button></div>
     <div class="obj chain">${stg}</div>
     <div class="act"><p class="hint sealed-only">Scratch along the dotted line to open it</p><p class="hint maphint">${v.mapHint || ''}</p>${NEXT}<button class="btn gatebtn" type="button" hidden></button><div class="yesrow q">${(v.yes || ['Yes']).map(t => `<button class="btn" data-yes${v.qLang ? ` lang="${v.qLang}"` : ''}>${t}</button>`).join('')}${v.no ? `<button class="btn no" data-no${v.qLang ? ` lang="${v.qLang}"` : ''}>${v.no}</button>` : ''}</div><p class="stamp yes" data-stamp></p></div></section>`;
 }
@@ -707,15 +721,16 @@ function storyCtl(v, r) {
       later(() => { strike.setAttribute('opacity', 1); tween(reduce ? 1 : 380, e => strike.setAttribute('x2', lb.x - 2 + (lb.width + 4) * e)); }, 1300);
       later(() => tween(reduce ? 1 : 900, e => cv.setAttribute('width', (vb.width + 4) * e)), 1800);
       later(() => tween(reduce ? 1 : 520, e => cs.setAttribute('width', (sb.width + 4) * e)), 3200);
-      later(() => r.classList.add('armed'), 4100); };
+      later(() => { r.classList.add('armed'); playTrack(0); }, 4100); };   /* cue appears -> song 1 starts */
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
   };
   {
   }
   return {
-    init() { showStage(0); segs.forEach(s => s.ctl(0)); address(); },
-    final() { r.classList.add('cut-done', 'flipped', 'armed'); segs.forEach(s => { s.el.classList.add('go'); s.ctl(1); }); showStage(segs.length - 1); },
-    jump(k) { r.classList.add('touched', 'cut-done', 'flipped', 'armed'); r.dataset.state = 'open'; segs.forEach((s, j) => { if (j < k) { s.el.classList.add('go'); s.ctl(1); } }); play(k); },
+    init() { showStage(0); segs.forEach(s => s.ctl(0)); r.classList.add('waiting');
+      $('.startbtn', r).addEventListener('click', () => { if (!r.classList.contains('waiting')) return; unlock(); r.classList.remove('waiting'); address(); }); },
+    final() { r.classList.remove('waiting'); r.classList.add('cut-done', 'flipped', 'armed'); segs.forEach(s => { s.el.classList.add('go'); s.ctl(1); }); showStage(segs.length - 1); },
+    jump(k) { r.classList.remove('waiting'); r.classList.add('touched', 'cut-done', 'flipped', 'armed'); r.dataset.state = 'open'; segs.forEach((s, j) => { if (j < k) { s.el.classList.add('go'); s.ctl(1); } }); play(k); },
     stop() { cancelAnimationFrame(sraf); clearTimers(); }
   };
 }
@@ -860,15 +875,14 @@ function sayYes(iso, celebrate) {
   }
   if (celebrate && !reduce) petals();
 }
+/* confetti: 340 pieces (10x), each loops forever, so it keeps falling on the yes screen */
 function petals() {
   const box = $('#petals'); box.innerHTML = '';
-  const cols = ['#F6C632', '#FFE57A', '#2F7D3B', '#5DB04F', '#FFF7DA'];
-  for (let i = 0; i < 34; i++) {
-    const p = document.createElement('i');
-    p.style.cssText = `left:${Math.random()*100}%;background:${cols[i % 5]};animation-duration:${3.5 + Math.random()*3}s;animation-delay:${Math.random()*1.2}s;--dx:${(Math.random()-.5)*160}px;--r:${(Math.random()-.5)*900}deg;transform:scale(${.6 + Math.random()*.8})`;
-    box.appendChild(p);
-  }
-  setTimeout(() => box.innerHTML = '', 8000);
+  const cols = ['#F6C632', '#FFE57A', '#2F7D3B', '#5DB04F', '#FFF7DA'], R = (a, b) => a + Math.random() * (b - a);
+  let html = '';
+  for (let i = 0; i < 340; i++) { const w = R(8, 17);
+    html += `<i style="left:${R(-2, 102).toFixed(1)}%;width:${w.toFixed(1)}px;height:${(w * 1.4).toFixed(1)}px;background:${cols[i % 5]};animation-duration:${R(3.5, 7.5).toFixed(2)}s;animation-delay:${R(0, 4).toFixed(2)}s;--dx:${R(-80, 80).toFixed(0)}px;--r:${R(-450, 450).toFixed(0)}deg"></i>`; }
+  box.innerHTML = html;
 }
 /* ---- Nein: music cuts, ring breaks, page turns to winter ---- */
 const winterHTML = () => {
