@@ -47,11 +47,12 @@
              U-turns. The plane waits at Lima. She traces FROM VIENNA TO LIMA
              (each piece counts after the one nearer Vienna; finger or mouse;
              Enter for keyboard), her line drawn in red. When she reaches Lima,
-             the plane flies the winding route Lima -> Vienna (5 s); as it lands
+             the plane flies the winding route Lima -> Vienna (12.5 s, slow); as it lands
              green T-Rexes run her red line Lima -> Vienna ONE AT A TIME (7 s
              each, fading out at Vienna, next one 0.5 s later) until she taps next and the paragraph fades in sentence by sentence (about 1.1 s + 0.27 s
              per word each). Arrow after the last.
-  3 Photo    lime ground. Photo arrives dark with a yellow "Shake it" button
+  3 Photo    lime ground. Card fills the space left (computers: caption left, photo right).
+             Photo arrives dark with a yellow "Shake it" button
              (button or photo tap). Develops 5 s. Caption at 20 % (≈1 s); line 2 "And I feel more and more and more certain day..." at 60 % (3 s), empty line above; arrow 2 s after line 2.
              Arrow right of the photo (gap 40-72 px), appears at 70 %, blinks 8x
              starting 2 s later. In the picture: dawn sun rising behind the SEA (horizon, sun glitter, little waves; was hills), wider than the
@@ -60,6 +61,13 @@
              itself at 50-88 % (after the caption has faded in), then glitters
              (iridescent stroke, flowing glitter dots, 5 twinkling stars). Petals
              1.6x long / 1.4x wide, centres 1.4x, two leaves per stem at 1.5x.
+  3b Poem    deep green. Alonso's own poem on a cream handwritten-style letter that
+             fills the space left, arrow on its right. Lines appear one at a time
+             every ADEF.poemEvery ms (1250) until the letter is full; pages are
+             worked out from what fits on that screen (empty line between stanzas).
+             Then the arrow appears and blinks until tapped -> next page; after
+             the last page it goes to the ring. Tapping the letter shows the rest
+             of the page at once. Text lives in ADEF.poem (<i>/<b> allowed).
   4 Ring     dark green. Caption first, box opens over 4.8 s, then caption is
              replaced by the question and two "Ja" buttons (both mean yes).
   Buttons    "Ja" (filled, left) and "Nein" (outlined, right). Question 1.35x size.
@@ -293,13 +301,35 @@ button{font:inherit;cursor:pointer}
 .s-seed .sprout{width:calc(var(--pkw) * 1.3);height:clamp(120px,24svh,260px)}
 .s-seed .nextslot{height:calc(var(--pkw) * 1.4);display:grid;place-items:center}
 .s-seed .next{width:58px;height:58px}
-.s-photo .pkrow{display:grid;grid-template-columns:auto 58px;column-gap:clamp(40px,10vw,72px);align-items:center}
+.s-photo .pkrow{display:grid;grid-template-columns:auto 58px;column-gap:clamp(24px,6vw,72px);align-items:center}
 .story .gatebtn{background:#F6C632;color:#173A24}
-.s-photo .pola{width:min(64vw,320px,calc(38svh * .8))}
+.s-photo .pola{width:min(64vw,320px,calc(38svh * .8));--pw:max(200px,min(100cqw - 58px - clamp(24px,6vw,72px) - 26px,(100cqh - 26px) / 1.16,1100px));width:var(--pw)}
+.s-photo .strip{font-size:max(20px,calc(var(--pw) * .085))}
+.story[data-stage=photo] .obj{container-type:size;min-height:240px}
 .s-photo .nextslot{display:grid;place-items:center}
 .s-photo .next{width:58px;height:58px}
 .s-photo .nextslot:empty::after{content:'';width:58px}
 .pola.armed{cursor:pointer}
+/* poem letter: fills the space left, arrow on its right; pages = as many lines as fit */
+.story[data-stage=poem]{grid-template-rows:auto 1fr minmax(0,auto);padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.story[data-stage=poem] .head{min-height:0}
+.story[data-stage=poem] .obj{container-type:size;min-height:260px}
+.s-poem{width:100%;height:100%;display:grid;place-items:center}
+.s-poem .prow{display:grid;grid-template-columns:minmax(0,1fr) 58px;column-gap:clamp(12px,3cqw,40px);align-items:center;width:min(100%,1100px);height:100%}
+.poemcard{position:relative;height:calc(100cqh - 16px);display:flex;flex-direction:column;background:#FFF7DA;color:#153B22;border-radius:4px;box-shadow:10px 10px 0 #0E2717;padding:clamp(14px,4cqw,40px) clamp(14px,4.5cqw,48px) 30px;cursor:pointer;text-align:left}
+.pbody{flex:1;min-height:0;overflow:hidden;font:600 clamp(19px,min(4.6cqw,5.2cqh),44px)/1.32 Caveat,cursive;transition:opacity .35s}
+.pbody.turn{opacity:0}
+.pl{display:block;padding-left:1em;text-indent:-1em;opacity:0;transform:translateY(6px);transition:opacity .9s ease,transform .9s ease}
+.pl.on{opacity:1;transform:none}
+.pl.sg{margin-top:.75em}
+.pl b{color:#2F7D3B;font-weight:700}
+.pl i{display:inline-block;transform:skewX(-13deg);text-indent:0;padding:0 .08em}
+.pdots{position:absolute;left:0;right:0;bottom:11px;display:flex;justify-content:center;gap:8px}
+.pdots i{width:7px;height:7px;border-radius:50%;background:#153B22;opacity:.22;transition:opacity .3s}
+.pdots i.on{opacity:.8}
+.s-poem .nextslot{display:grid;place-items:center}
+.s-poem .next{width:58px;height:58px}
+.s-poem .nextslot:empty::after{content:'';width:58px}
 /* map */
 .s-map{display:grid;justify-items:center;width:100%}
 .mapcard{width:min(94vw,480px);width:max(240px,min(100cqw - 12px,(100cqh - 14px) * 1.36,1600px));background:#FFF4CF;padding:2.4%;border-radius:4px;box-shadow:10px 10px 0 #153B22;transform:perspective(800px) rotateX(65deg) scale(.6);opacity:0;transition:transform 1s cubic-bezier(.2,1.2,.4,1),opacity .5s}
@@ -341,13 +371,19 @@ button{font:inherit;cursor:pointer}
   .story[data-stage=map] .cap{max-width:30ch;font-size:clamp(20px,1.35vw + 6px,38px)!important}
   .story[data-stage=map] .obj{grid-column:2;grid-row:1}
   .story[data-stage=map] .act{grid-column:2;grid-row:2}
+  /* photo screen: caption left, big photo (with its arrow) right */
+  .story[data-stage=photo]{grid-template-columns:minmax(280px,1fr) minmax(0,1.7fr);grid-template-rows:minmax(0,1fr) minmax(72px,auto);padding-bottom:calc(64px + env(safe-area-inset-bottom));column-gap:clamp(28px,4vw,72px);padding-left:max(32px,4vw);padding-right:max(32px,4vw)}
+  .story[data-stage=photo] .head{grid-column:1;grid-row:1;align-self:center;justify-self:stretch;place-items:center start;min-height:0;max-width:none}
+  .story[data-stage=photo] .cap{text-align:left;max-width:20ch;font-size:clamp(26px,1.5vw + 10px,48px)!important}
+  .story[data-stage=photo] .obj{grid-column:2;grid-row:1}
+  .story[data-stage=photo] .act{grid-column:2;grid-row:2}
 }
 .ph .heart{position:absolute;inset:0;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 0 .6px rgba(21,59,34,.6))}
 .heart .spk path{transform-box:fill-box;transform-origin:center;animation:twk 1.8s ease-in-out infinite}
 @keyframes twk{0%,100%{transform:scale(.3) rotate(0);opacity:.4}50%{transform:scale(1.15) rotate(45deg);opacity:1}}
 .heart .glit{animation:glit 2.4s linear infinite}
 @keyframes glit{to{stroke-dashoffset:-20}}
-@media(max-height:720px){.s-photo .pola{width:min(60vw,calc(33svh * .8))}.s-seed{--pkw:min(67vw,calc(31svh * .714))}.s-seed .sprout{height:20svh}}
+@media(max-height:720px){.s-seed{--pkw:min(67vw,calc(31svh * .714))}.s-seed .sprout{height:20svh}}
 .gatebtn[hidden]{display:none}
 .story .gatebtn{animation:rise .6s both}
 .next.quiet{animation:rise .6s both}
@@ -389,7 +425,7 @@ button{font:inherit;cursor:pointer}
 
 <!-- PREVIEW ONLY: hidden when CFG.preview is false -->
 <nav class="pv" id="pv" aria-label="Jump to a step" hidden>
-  <a href="#envelope" data-d="envelope">Envelope</a><a href="#flower" data-d="flower">Flower</a><a href="#map" data-d="map">Map</a><a href="#photo" data-d="photo">Photo</a><a href="#ring" data-d="ring">Ring</a><a href="#yes" data-d="yes">Ja</a><a href="#nein" data-d="nein">Nein</a>
+  <a href="#envelope" data-d="envelope">Envelope</a><a href="#flower" data-d="flower">Flower</a><a href="#map" data-d="map">Map</a><a href="#photo" data-d="photo">Photo</a><a href="#poem" data-d="poem">Poem</a><a href="#ring" data-d="ring">Ring</a><a href="#yes" data-d="yes">Ja</a><a href="#nein" data-d="nein">Nein</a>
   <span class="sep"></span><button type="button" id="restart">Restart</button><span class="note">Preview only: set CFG.preview = false before deploying</span>
 </nav>
 <main id="stage"></main>
@@ -590,7 +626,7 @@ function mapCtl(root) {
   const finish = () => { if (state !== 'trace') return; state = 'done'; api.root.classList.remove('tracing', 'mdrag'); svg.classList.add('traced');
     bins.forEach((b, j) => { if (!b) { bins[j] = true; seg(j); } });
     const kids = api.cap.children, words = s => s.trim().split(/\s+/).length; let t = 5800;
-    api.later(() => fly(1, 5000, () => { if (api.alive()) runRex(); }), 500);   /* only now: plane flies Lima -> Vienna, then the T-Rex runs */
+    api.later(() => fly(1, 12500, () => { if (api.alive()) runRex(); }), 500);   /* only now: plane flies Lima -> Vienna, then the T-Rex runs */
     for (let j = 1; j < kids.length; j++) { const at = t; api.later(() => kids[j] && kids[j].classList.add('on'), at); t += 1100 + 270 * words(kids[j].textContent); }
     api.later(api.done, t - 600); };
   const mark = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 3));
@@ -614,6 +650,35 @@ function mapCtl(root) {
 }
 /* "<3" in a caption becomes a small beating green heart */
 const CAPHEART = '<svg class="ch" viewBox="0 0 24 22" role="img" aria-label="heart"><path d="M12 21 C5 15.5 1 11.5 1 7 C1 3.5 3.7 1 7 1 C9.2 1 11 2.3 12 4 C13 2.3 14.8 1 17 1 C20.3 1 23 3.5 23 7 C23 11.5 19 15.5 12 21Z" fill="#2F7D3B" stroke="#153B22" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+/* ---- poem letter: one stanza per page ---- */
+const poemHTML = () => `<div class="s-poem"><div class="prow"><div class="poemcard" role="article" aria-label="Poem"><div class="pbody"></div><div class="pdots"></div></div><div class="nextslot"></div></div></div>`;
+function poemCtl(root) {
+  const card = $('.poemcard', root), body = $('.pbody', root), dotsBox = $('.pdots', root);
+  let api = null, page = 0, pages = [], ready = false;
+  const mk = (it, first) => { const s = document.createElement('span'); s.className = 'pl' + (it.gap && !first ? ' sg' : ''); s.innerHTML = it.l; return s; };
+  /* split the poem into pages of as many lines as fit on THIS screen (an empty line between stanzas) */
+  const paginate = () => { const flat = [], out = []; let cur = [];
+    ADEF.poem.forEach((st, si) => st.forEach((l, li) => flat.push({l, gap: li === 0 && si > 0})));
+    body.innerHTML = ''; const H = body.clientHeight;
+    flat.forEach(it => { body.appendChild(mk(it, !cur.length));
+      if (cur.length && body.scrollHeight > H + 1) { out.push(cur); cur = []; body.innerHTML = ''; body.appendChild(mk(it, true)); }
+      cur.push(it); });
+    if (cur.length) out.push(cur); body.innerHTML = '';
+    if (out.length > 1 && out[out.length - 1].length === 1) out[out.length - 1].unshift(out[out.length - 2].pop());   /* keep the closing couplet together */
+    return out; };
+  const finishPage = () => { if (ready || !api || !api.alive()) return; ready = true; [...body.children].forEach(e => e.classList.add('on')); api.done(); };
+  const showPage = n => { page = n; ready = false; [...dotsBox.children].forEach((d, j) => d.classList.toggle('on', j === n)); body.classList.add('turn');
+    api.later(() => { body.innerHTML = ''; pages[n].forEach((it, j) => body.appendChild(mk(it, j === 0))); body.classList.remove('turn');
+      const els = [...body.children], every = ADEF.poemEvery || 1250;
+      els.forEach((el, j) => api.later(() => { if (!ready) el.classList.add('on'); }, 300 + j * every));   /* one line at a time */
+      api.later(finishPage, 300 + els.length * every); }, n ? 380 : 0); };                               /* page full -> arrow */
+  card.addEventListener('click', () => finishPage());
+  const ctl = q => { if (q < 1) { body.innerHTML = ''; dotsBox.innerHTML = ''; } };
+  ctl.start = a => { api = a; const go = () => { if (!a.alive()) return; pages = paginate(); dotsBox.innerHTML = pages.length > 1 ? pages.map(() => '<i></i>').join('') : ''; showPage(0); };
+    (document.fonts && document.fonts.load ? document.fonts.load('600 24px Caveat') : Promise.resolve()).then(go, go); };   /* measure with the real handwriting font */
+  ctl.page = () => { if (api && page < pages.length - 1) { showPage(page + 1); return true; } return false; };   /* arrow: next page, or the ring */
+  return ctl;
+}
 const HEART = 'M100 84 C80 70 62 58 64 44 C66 30 86 26 100 42 C114 26 134 30 136 44 C138 58 120 70 100 84Z';
 const heartSVG = () => `<svg class="heart" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="stardust" gradientUnits="userSpaceOnUse" x1="60" y1="30" x2="140" y2="86" spreadMethod="reflect">
   <stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FFD6EE"/><stop offset=".5" stop-color="#D8D0FF"/><stop offset=".75" stop-color="#C8FFF1"/><stop offset="1" stop-color="#FFF4C2"/>
@@ -650,7 +715,8 @@ function storyCtl(v, r) {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
   const showNext = (k, quiet) => { if (i !== k) return; next.classList.toggle('quiet', !!quiet); next.classList.remove('bleep'); next.hidden = false; };
-  const bleep = (k, cfg) => { for (let n = 0; n < cfg.times; n++) later(() => { if (i !== k || next.hidden) return; next.classList.remove('bleep'); void next.offsetWidth; next.classList.add('bleep'); }, cfg.after + n * cfg.gap); };
+  let bleepGen = 0;
+  const bleep = (k, cfg) => { const tok = ++bleepGen; for (let n = 0; n < cfg.times; n++) later(() => { if (tok !== bleepGen || i !== k || next.hidden) return; next.classList.remove('bleep'); void next.offsetWidth; next.classList.add('bleep'); }, cfg.after + n * cfg.gap); };
   const showStage = k => { cancelAnimationFrame(sraf); i = k; r.dataset.stage = segs[k].c; r.classList.remove('tracing', 'mdrag'); shownParts = 0; cap.innerHTML = ''; next.hidden = true; clearTimers(); const gb = $('.gatebtn', r); if (gb) gb.hidden = true;
     segs.forEach((s, j) => { s.el.classList.toggle('cur', j === k); s.el.classList.toggle('past', j < k); });
     const slot = $('.nextslot', segs[k].el);
@@ -670,7 +736,7 @@ function storyCtl(v, r) {
     gateBtn.onclick = goNow; pic.onclick = goNow; };
   const run = k => { const s = segs[k], t0 = performance.now(); s.el.classList.add('go');
     cancelAnimationFrame(sraf);
-    if (s.ctl.start) { s.ctl.start({cap, root: r, lines: v.mapText || [], alive: () => i === k, later, done: () => { if (i !== k) return; const b = v.bleep && v.bleep[s.c]; showNext(k, !!b); if (b) bleep(k, b); }}); return; }
+    if (s.ctl.start) { s.ctl.start({cap, root: r, v, lines: v.mapText || [], alive: () => i === k, later, done: () => { if (i !== k) return; const b = v.bleep && v.bleep[s.c]; showNext(k, !!b); if (b) bleep(k, b); }}); return; }
     const step = now => { if (i !== k) return; const q = reduce ? 1 : clamp((now - t0) / s.dur); s.ctl(q); captionAt(k, q);
       if (q < 1) { sraf = requestAnimationFrame(step); return; }
       if (k === segs.length - 1) { r.dataset.ask = '1'; return; }
@@ -678,7 +744,7 @@ function storyCtl(v, r) {
       if (auto) later(() => { if (i === k) play(k + 1); }, auto);
       else if (next.hidden) later(() => showNext(k), 500); };
     sraf = requestAnimationFrame(step); };
-  next.addEventListener('click', () => { next.hidden = true; play(i + 1); });
+  next.addEventListener('click', () => { next.hidden = true; const c = segs[i] && segs[i].ctl; if (c && c.page && c.page()) return; play(i + 1); });
 
   /* scratch to cut */
   const svg = $('.env .fsvg', r);
@@ -740,6 +806,7 @@ let story = null;
 const COMP = {
   letter: {name: 'Letter', dur: 3400, th: ['#3F8F4A', '#FFF7DA', '#FFF7DA', '#1F5A2E'], font: '"Young Serif",Georgia,serif', html: () => letterSVG(), ctl: letterCtl},
   seed:   {name: 'Seed packet', dur: 4200, th: ['#F6C632', '#153B22', '#153B22', '#F6C632'], font: '"Young Serif",Georgia,serif', ctl: r => sprout2Ctl(r)},
+  poem:   {name: 'Poem', dur: 1, th: ['#1C4A2C', '#FFF7DA', '#FFF7DA', '#1C4A2C'], font: '"Young Serif",Georgia,serif', html: () => poemHTML(), ctl: poemCtl},
   map:    {name: 'Map', dur: 1, th: ['#A9D8B8', '#153B22', '#153B22', '#A9D8B8'], font: '"Young Serif",Georgia,serif', html: () => mapHTML(), ctl: mapCtl},
   photo:  {name: 'Photo', dur: 5000, th: ['#DCE57A', '#173A24', '#173A24', '#DCE57A'], font: 'Caveat,cursive', hs: 'clamp(46px,12vw,76px)',
            ctl: r => { const d = $('.dev', r), h = $('.heart .hl', r), g = $('.heart .glit', r), sp = $('.heart .spk', r), L = h ? h.getTotalLength() : 0;
@@ -751,7 +818,9 @@ const COMP = {
 
 
 /* ---- the page: ADEF settings (timings, texts, buttons) ---- */
-const ADEF = {stages: ['letter', 'seed', 'map', 'photo', 'ring'],
+const ADEF = {stages: ['letter', 'seed', 'map', 'photo', 'poem', 'ring'],
+  poemEvery: 1250,   /* ms between poem lines (try 1000-1500) */
+  poem: [["When I tell you that I love you forever,", "I don’t mean that I’m <i>going</i> to love you forever.", "I mean that I love you forever <i>right now</i>", "I mean that all of the love that I have ever had", "And all of the love that I will ever have;", "All of the love that I could fit into this lifetime, and in the next", "Is <b>yours</b> in this moment.", "And in the next moment I will love you forever again,", "and in the moment after that I will love <b>you</b> forever <i>again</i>."], ["My love is not a finite thing.", "It is not something to be portioned out and stretched thin...", "My love is an infinite renewable resource,", "My love is a perpetual motion machine,", "My love is something that,", "When it is picked, does not die but it grows back", "Just as bright and strong as it was before."], ["So there is no reason for me to hold myself back.", "There is no reason to save my love for later.", "There is no reason to wait until forever comes to love you forever.", "Today I am going to give you all of the love", "That I could possibly hold.", "And tomorrow? Tomorrow I will give it all to you again."], ["I love you forever right now", "And I will love you forever always, Thyra"]],
   mapHint: 'Trace our path from Vienna to Lima',
   mapText: ['When I began my 2026, I never imagined I would find love.',
             'Knowing you exist in this world feels like a cheat code.',
@@ -761,7 +830,7 @@ const ADEF = {stages: ['letter', 'seed', 'map', 'photo', 'ring'],
             'No matter the challenges ahead, I want to live every second of the rest of my life next to you.'],
   durs: {seed: 7200, ring: 4800}, question: 'Thyra, willst du mich heiraten?', qLang: 'de', yes: ['Ja'], no: 'Nein',
   yesLine: ['Then let’s grow as we go, babi'], auto: {letter: 3000}, gates: {photo: 'Shake it'},
-  bleep: {seed: {show: 2000, after: 2000, times: 8, gap: 1000}, map: {after: 1500, times: 999, gap: 1500}, photo: {show: 2000, after: 2000, times: 8, gap: 1000}},
+  bleep: {seed: {show: 2000, after: 2000, times: 8, gap: 1000}, map: {after: 1500, times: 999, gap: 1500}, poem: {after: 1500, times: 999, gap: 1500}, photo: {show: 2000, after: 2000, times: 8, gap: 1000}},
   caps: {seed: [['My love for you has grown so much…', 0], ['and our relationship *blossoms* every day.', .5], ['\nEvery day feels like a blessing <3', .78]],
          photo: [['You are my soulmate, der Deckel zu meinem Topf, mi novia…', .2], ['\nAnd I feel more and more and more certain day...', .6]],
          ring: [['Therefore I want to ask you from the bottom of my soul:', 0]]}};
@@ -922,7 +991,7 @@ stage.addEventListener('click', e => {
 });
 
 /* ---- boot; in preview, #envelope #flower #photo #ring #yes jump straight to a step ---- */
-const STEPS = ['envelope', 'flower', 'map', 'photo', 'ring', 'yes', 'nein'], nav = $('#pv');
+const STEPS = ['envelope', 'flower', 'map', 'photo', 'poem', 'ring', 'yes', 'nein'], nav = $('#pv');
 document.body.classList.toggle('is-preview', CFG.preview); nav.hidden = !CFG.preview;
 function boot(byTap) {
   if (story) story.stop(); stopAudio(); clearTimeout(flowTimer); hideWinter(); $('#petals').innerHTML = '';
